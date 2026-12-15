@@ -1,0 +1,80 @@
+/* Colors, fonts and pieces taken from Potassium's dark theme so the two sites match. */
+:root{--bg:#0d0d0e;--panel:#161617;--panel2:#202022;--line:#2e2e31;--text:#f5f5f5;--muted:#9a9a9f;--accent:#fff;--accent-ink:#0d0d0e;--bg-grad:linear-gradient(180deg,#0d0d0e 0,#161617 55%,#262627 100%);--wm:"Montserrat","Bricolage Grotesque",system-ui,sans-serif;--sans:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;--side:210px;--head:65px;--on:#4ade80;--busy:#fbbf24;--bad:#ff8a80}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+body{background-color:var(--bg);background-image:var(--bg-grad);background-attachment:fixed;color:var(--text);font:400 17px/1.6 var(--sans);min-height:100vh}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+svg{flex:none}
+
+header{position:sticky;top:0;z-index:5;height:var(--head);display:flex;align-items:center;padding:0 20px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:10px;font:800 18px var(--wm);text-transform:uppercase;text-decoration:none;letter-spacing:.02em}
+.logo svg{width:30px;height:30px}
+.logo small{font:500 12px var(--mono);text-transform:none;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:1px 7px}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--accent);color:var(--accent-ink);font:700 15px var(--sans);text-decoration:none;padding:10px 20px;border-radius:8px;border:0;cursor:pointer;transition:transform .2s ease,box-shadow .2s ease,border-color .2s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px -8px rgba(255,255,255,.45)}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+.btn.ghost:hover{box-shadow:none;border-color:var(--muted)}
+.btn:disabled{opacity:.5;cursor:default;transform:none;box-shadow:none}
+.icon-btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+.sidebar{position:fixed;left:0;top:var(--head);bottom:0;width:var(--side);z-index:4;background:var(--panel);border-right:1px solid var(--line);padding:16px 12px;display:flex;flex-direction:column;gap:6px}
+.sidebar a,.sidebar button{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:10px;text-decoration:none;color:var(--muted);font:600 16px var(--sans);background:none;border:0;cursor:pointer;text-align:left;transition:color .25s,background .25s}
+.sidebar a:hover,.sidebar button:hover{color:var(--text)}
+.sidebar a[aria-current="page"]{color:var(--text);background:var(--panel2);box-shadow:inset 3px 0 0 var(--accent)}
+.sidebar svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sidebar .bottom{margin-top:auto}
+main{margin-left:var(--side)}
+body:not(.authed) .sidebar{display:none}
+body:not(.authed) main{margin-left:0}
+
+/* Sign-in: Potassium's hero with its fading grid */
+.hero{position:relative;isolation:isolate;min-height:calc(100dvh - var(--head));display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 20px;text-align:center;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:48px 48px;background-position:center;-webkit-mask-image:radial-gradient(ellipse farthest-corner at 50% 50%,#000 28%,rgba(0,0,0,.4) 56%,transparent 80%);mask-image:radial-gradient(ellipse farthest-corner at 50% 50%,#000 28%,rgba(0,0,0,.4) 56%,transparent 80%)}
+.brand{display:flex;align-items:center;justify-content:center;gap:clamp(14px,3vw,32px)}
+.brand svg{width:clamp(52px,9vw,104px);height:auto}
+h1{font:800 clamp(40px,7.4vw,88px)/1 var(--wm);text-transform:uppercase;letter-spacing:-.01em}
+.byline{margin:12px 0 32px;font:500 15px var(--mono);color:var(--muted);letter-spacing:.02em}
+.card{width:min(380px,100%);display:flex;flex-direction:column;gap:6px;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:24px;box-shadow:0 30px 80px -30px rgba(0,0,0,.55)}
+.card label{font:600 14px var(--sans);color:var(--muted)}
+.card input{height:44px;padding:0 14px;margin-bottom:10px;background:var(--bg);border:1px solid var(--line);border-radius:12px;color:var(--text);font:500 15px var(--sans);transition:border-color .2s}
+.card input:focus{outline:0;border-color:var(--muted)}
+.card .btn{margin-top:6px}
+
+.msg{font:400 14px var(--mono);color:var(--muted)}
+.msg:empty{display:none}
+.msg.error{color:var(--bad)}
+
+.page{max-width:1200px;margin:0 auto;padding:28px 28px 64px}
+.page-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+h2{font:700 22px var(--sans);letter-spacing:-.01em;margin-right:auto}
+.page .msg{margin-bottom:16px}
+
+.grid-pcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
+.pc{display:flex;flex-direction:column;gap:18px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;transition:border-color .2s}
+.pc:hover{border-color:color-mix(in srgb,var(--muted) 50%,var(--line))}
+.pc-top{display:flex;align-items:flex-start;gap:12px}
+.pc-top>svg{width:28px;height:28px;margin-top:2px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pc-top div{min-width:0}
+.pc-name{font:700 18px/1.3 var(--sans);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pc-note{font:400 13px var(--mono);color:var(--muted)}
+.badge{margin-left:auto;padding:3px 10px;border-radius:999px;background:var(--panel2);color:var(--muted);font:600 12px var(--sans);white-space:nowrap}
+.badge[data-state="on"]{color:var(--on);background:color-mix(in srgb,var(--on) 14%,transparent)}
+.badge[data-state="busy"]{color:var(--busy);background:color-mix(in srgb,var(--busy) 14%,transparent)}
+
+.empty{display:flex;flex-direction:column;align-items:center;gap:14px;padding:64px 24px;border:1px dashed var(--line);border-radius:14px;color:var(--muted)}
+
+.grid-apps{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.app-tile{display:flex;flex-direction:column;padding:0;overflow:hidden;background:var(--panel);border:1px solid var(--line);border-radius:14px;color:var(--text);font:600 14px var(--sans);text-align:left;cursor:pointer;transition:transform .25s cubic-bezier(.22,1,.36,1),box-shadow .25s,border-color .25s}
+.app-tile:hover{transform:translateY(-3px);border-color:var(--muted);box-shadow:0 18px 40px -20px rgba(0,0,0,.8)}
+.app-tile img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;background:var(--panel2)}
+.app-tile span{padding:10px 12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.play-bar{display:flex;align-items:center;gap:12px;height:57px;padding:0 16px;background:var(--panel);border-bottom:1px solid var(--line)}
+.play-bar span{margin-right:auto;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.play-bar .btn{padding:7px 14px;font-size:14px}
+#player{display:block;width:100%;height:calc(100dvh - var(--head) - 57px);border:0;background:#000}
+
+@media(max-width:760px){:root{--side:64px}.sidebar{padding:12px 8px}.sidebar a,.sidebar button{justify-content:center;padding:12px}.sidebar span{display:none}.page{padding:20px 16px 48px}.byline{font-size:13px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
