@@ -1,7 +1,7 @@
 # Sets up this Windows PC to host Potassium Cloud on your domain:
 # HTTPS with Caddy, and moonlight-web-stream, the site and Caddy all starting with Windows.
 #
-# Run it once in PowerShell as Administrator, from the potassium-cloud folder:
+# Don't paste this file into PowerShell: run it with this one line, in PowerShell as Administrator, from the potassium-cloud folder:
 #   powershell -ExecutionPolicy Bypass -File .\setup-windows.ps1 -Domain gaming.yourdomain.com -Moonlight "C:\path\to\package"
 # -Moonlight is the folder that has web-server.exe in it. Running it again is safe.
 param(
@@ -30,8 +30,10 @@ Stop-ScheduledTask "moonlight-web-stream" -ErrorAction SilentlyContinue
 Stop-ScheduledTask "Potassium Cloud" -ErrorAction SilentlyContinue
 Start-Sleep 2
 foreach ($port in 80, 443, 3040, 8080) {
-  if (Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue) {
-    throw "Port $port is in use. Close the web-server and npm start windows (or whatever else uses port $port), then run this again."
+  $listener = Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue | Select-Object -First 1
+  if ($listener) {
+    $owner = (Get-Process -Id $listener.OwningProcess -ErrorAction SilentlyContinue).ProcessName
+    throw "Port $port is in use by '$owner' (process $($listener.OwningProcess)). Close that program, then run this again."
   }
 }
 
@@ -49,7 +51,7 @@ $config.web_server.session_cookie_secure = $true
 
 Write-Host "Installing the site's packages..."
 Push-Location $site
-npm install --omit=dev
+npm.cmd install --omit=dev   # npm.cmd, not npm: Windows' script policy can block npm.ps1
 if ($LASTEXITCODE -ne 0) { throw "npm install failed." }
 Pop-Location
 
@@ -92,7 +94,8 @@ if (-not (Get-NetFirewallRule -DisplayName "Potassium Cloud (Caddy)" -ErrorActio
 # A sleeping PC can't be reached from outside.
 powercfg /change standby-timeout-ac 0
 
-$localIp = (Get-NetIPConfiguration | Where-Object { $_.IPv4DefaultGateway } | Select-Object -First 1).IPv4Address.IPAddress
+# The address Windows really uses to reach the internet, not a VPN adapter's. Sends nothing.
+$localIp = (Find-NetRoute -RemoteIPAddress 1.1.1.1 | Select-Object -First 1).IPAddress
 Write-Host ""
 Write-Host "Done. Everything now starts with Windows." -ForegroundColor Green
 Write-Host "Left for you:"
