@@ -8,6 +8,20 @@ It is a website on top of [moonlight-web-stream](https://github.com/MrCreativ300
 Browser → gaming.yourdomain.com (this site) → /moonlight → moonlight-web-stream → Sunshine on each PC
 ```
 
+## Windows: one script
+
+Once Sunshine and moonlight-web-stream work and your PC is paired, `setup-windows.ps1` does the rest. It sets moonlight-web-stream's config, installs Caddy for HTTPS, makes everything start with Windows, opens ports 80 and 443 in the firewall and turns off sleep.
+
+1. Install [Node.js](https://nodejs.org).
+2. Close the `web-server` window and any `npm start` window.
+3. Open PowerShell **as Administrator** in this folder and run, with your domain and the folder that has `web-server.exe`:
+
+   ```bash
+   powershell -ExecutionPolicy Bypass -File .\setup-windows.ps1 -Domain gaming.yourdomain.com -Moonlight "C:\path\to\package"
+   ```
+
+4. In your router, forward TCP ports 80 and 443 to the PC, and point your domain at your public IP. Then run `Restart-Service caddy` so Caddy gets its certificate right away.
+
 ## Setup
 
 1. **Install [Sunshine](https://github.com/LizardByte/Sunshine)** on each gaming PC.
