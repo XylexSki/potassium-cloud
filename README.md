@@ -83,4 +83,4 @@ Verified while building this, in a Linux container:
 
 ## Upgrading from v1
 
-The first version (tag `v1-simple`) was a single-user site that opened ports 80/443 on the home PC. Section 6.6 of the setup guide shows how to remove that exposure.
+The first version (commit `5cbedcc`) was a single-user site that opened ports 80/443 on the home PC. Section 6.6 of the setup guide shows how to remove that exposure.

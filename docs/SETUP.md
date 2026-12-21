@@ -395,7 +395,7 @@ This is Moonlight's normal PIN pairing. It proves to Sunshine that moonlight-web
 
 ### 6.6 Upgrading from the old single-PC setup (v1)
 
-The earlier `setup-windows.ps1` (tag `v1-simple`) opened ports 80/443 on the PC and the router. Remove that so the PC has no inbound exposure. As administrator:
+The earlier `setup-windows.ps1` (commit `5cbedcc`) opened ports 80/443 on the PC and the router. Remove that so the PC has no inbound exposure. As administrator:
 
 ```powershell
 Stop-Service caddy; sc.exe delete caddy
