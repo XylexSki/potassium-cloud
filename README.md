@@ -1,96 +1,86 @@
 # Potassium Cloud
 
-Play your home PC from any browser. Sign in, pick a PC, pick a game, play.
+A multi-user website for reaching **your own** gaming PC from a browser, including Chrome on a Chromebook. It runs on your own server and domain, in the black style of [Potassium](https://github.com/XylexSki/potassium).
 
-It is a website on top of [moonlight-web-stream](https://github.com/MrCreativ3001/moonlight-web-stream). It uses moonlight-web-stream's own accounts, PC list and stream page, and serves them all from one domain in Potassium's black theme.
+1. Create an account, confirm your email and turn on two-step sign-in.
+2. Link your PC (with [Sunshine](https://github.com/LizardByte/Sunshine)) using a one-time code typed into a script on that PC.
+3. Sign in from a Chromebook and open the PC in the browser.
+4. You only ever see and open PCs linked to your own account.
+
+Streaming itself is done by [moonlight-web-stream](https://github.com/MrCreativ3001/moonlight-web-stream), an existing browser Moonlight client. This project adds the accounts, secure linking, the network path and access control around it. It doesn't invent its own streaming protocol.
+
+## How it connects
 
 ```
-Browser → gaming.yourdomain.com (this site) → /moonlight → moonlight-web-stream → Sunshine on each PC
+Chromebook ──HTTPS──► VPS: Caddy ► Potassium Cloud ──► 127.0.0.1:<port> ══SSH tunnel══► home PC: moonlight-web-stream ► Sunshine
+                                                                           (started by the PC, outbound)
 ```
 
-## Windows: one script
+- The home PC opens an **outbound** SSH connection to your VPS. Your router needs no open ports, and Sunshine's admin page stays private.
+- Each PC's key may only open its own port on the VPS's 127.0.0.1. There's no shell and no other forwarding (enforced by sshd).
+- The website (`APP_ORIGIN`) and the stream (`STREAM_ORIGIN`) use different host names, so the stream page can't touch account pages.
+- Every stream request is checked against the database: valid sign-in, two-step done, PC owned by this user and not unlinked.
 
-Once Sunshine and moonlight-web-stream work and your PC is paired, `setup-windows.ps1` does the rest. It sets moonlight-web-stream's config, installs Caddy for HTTPS, makes everything start with Windows, opens ports 80 and 443 in the firewall and turns off sleep.
+Signing in or linking alone doesn't make a PC reachable. The tunnel does, and it needs a server with a public address (a small VPS).
 
-1. Install [Node.js](https://nodejs.org).
-2. Close the `web-server` window and any `npm start` window.
-3. Open PowerShell **as Administrator** in this folder and run, with your domain and the folder that has `web-server.exe`:
+## Stack
 
-   ```bash
-   powershell -ExecutionPolicy Bypass -File .\setup-windows.ps1 -Domain gaming.yourdomain.com -Moonlight "C:\path\to\package"
-   ```
+Node.js 22 with Express, server-rendered HTML (no client framework), SQLite through Node's built-in `node:sqlite`, nodemailer for email, and qrcode for the two-step setup QR. There's no build step. Caddy provides HTTPS, OpenSSH provides the tunnel, and systemd runs the services.
 
-4. In your router, forward TCP ports 80 and 443 to the PC, and point your domain at your public IP. Then run `Restart-Service caddy` so Caddy gets its certificate right away.
+| Path | What it is |
+|---|---|
+| `src/` | The app: `server.js` (entry), `app.js` (website and pairing API), `stream.js` (launch handoff and stream proxy), `security.js`, `views.js`, `migrations/` |
+| `host/` | Scripts run on the home PC: `pair-windows.ps1`, `pair-linux.py` (also served at `/host/...`) |
+| `bin/` | `authorized-keys.js` (called by sshd), `admin.js` (operator commands) |
+| `deploy/` | `Caddyfile`, `potassium-cloud.service` (systemd), `sshd-potassium-tunnel.conf` |
+| `test/` | `node --test` suites |
 
-## Setup
+## Docs
 
-1. **Install [Sunshine](https://github.com/LizardByte/Sunshine)** on each gaming PC.
+- **[docs/SETUP.md](docs/SETUP.md)**: step-by-step setup: local development, VPS, domain and TLS, firewall, host PC, linking, Chromebook, backups, updates, revocation, troubleshooting.
+- **[docs/SECURITY.md](docs/SECURITY.md)**: threat model, controls and remaining risks.
 
-2. **Install moonlight-web-stream** on a machine at home that stays on. It can be the gaming PC, but then Wake-on-LAN can't wake it. Make its config, then edit `server/config.json`:
-
-   ```bash
-   ./web-server config generate
-   ```
-
-   ```json
-   "web_server": {
-     "bind_address": "127.0.0.1:8080",
-     "url_path_prefix": "/moonlight",
-     "session_cookie_secure": true,
-     ...
-   }
-   ```
-
-   - `bind_address`: an address only this site can reach. Use `127.0.0.1` if both run on the same machine, or the tunnel address if this site runs on a VM.
-   - `url_path_prefix` must be `/moonlight`.
-   - `session_cookie_secure: true` once the site is on HTTPS. Leave it `false` while testing on `http://localhost`.
-   - Leave `forwarded_header` as `null`.
-
-3. **Run this site:**
-
-   ```bash
-   npm install
-   ```
-
-   ```bash
-   MOONLIGHT_URL=http://127.0.0.1:8080 npm start
-   ```
-
-   It runs on port 3040. Change it with `PORT`.
-
-4. **Sign in once yourself before you put it online.** The first sign-in creates the admin account with whatever name and password are typed.
-
-5. **Add and pair your PCs** under **Manage**. That opens moonlight-web-stream's own page, where you add a PC and type the pairing PIN into Sunshine. Users and roles are there too.
-
-6. **Put it on your domain with HTTPS.** For example with [Caddy](https://caddyserver.com), which gets the certificate for you:
-
-   ```
-   gaming.yourdomain.com {
-   	reverse_proxy localhost:3040
-   }
-   ```
-
-In the stream's settings, **Web Socket** sends everything through your domain. **WebRTC** usually sends video straight between the PC and the browser, unless you add your own TURN server.
-
-## Add it to Potassium later
-
-`moonlight.js` works the same way as Potassium's other server modules:
-
-```js
-import { handleMoonlight, handleMoonlightUpgrade } from "./moonlight.js";
-
-app.use(handleMoonlight); // before express.static
-
-server.on("upgrade", (req, socket, head) => {
-  if (handleMoonlightUpgrade(req, socket, head)) return; // first, before the other handlers
-  // ...Potassium's existing handlers
-});
-```
-
-Then copy `public/app.js`, the views in `public/index.html` and the parts of `public/style.css` that Potassium doesn't have yet. `MOONLIGHT_URL` must be reachable from wherever Potassium runs.
-
-## Test
+## Quick start (development)
 
 ```bash
-npm test
+npm install
 ```
+
+```bash
+cp .env.example .env
+```
+
+Put the output of `openssl rand -base64 32` into `.env` as `APP_SECRET`, then:
+
+```bash
+npm run dev
+```
+
+Open http://localhost:3000. Emails are printed in the terminal.
+
+## Checks
+
+```bash
+npm run check
+```
+
+This runs ESLint, the tests (`node --test`) and `npm audit --omit=dev`. The tests cover account isolation, pairing authorization, CSRF, session revocation, two-step sign-in, brute-force limits, stream-proxy header stripping, ticket reuse, revoked access closing open streams, and the sshd key lookup.
+
+## What was verified, and what wasn't
+
+Verified while building this, in a Linux container:
+
+- The test suite passes (19 tests).
+- **End to end with real components:** the real `host/pair-linux.py` linked a PC through the real API. Real OpenSSH (9.6) ran with the `deploy/` sshd config and `bin/authorized-keys.js`, and the real moonlight-web-stream release binary sat behind the tunnel. Headless Chromium (1366×768) signed in with a TOTP code, saw the PC as Online, clicked Open, and loaded the moonlight-web-stream UI through the stream origin, signed in there as the proxied user. After unlinking, the stream returned 403 and the tunnel's key was refused. The same key couldn't listen on another port or get a shell.
+- The Caddyfile was checked with Caddy 2.6.2, the systemd unit with `systemd-analyze verify`, and `host/pair-windows.ps1` with the PowerShell 7 parser.
+
+**Not** verified:
+
+- A real Sunshine host and actual video streaming. No GPU or Sunshine was available.
+- A real Chromebook. moonlight-web-stream's WebSocket path needs WebCodecs `VideoDecoder` over HTTPS, which Chrome has supported since version 94, but H.264 hardware decoding on a given Chromebook wasn't tested. Use the **Browser check** page on the device.
+- `host/pair-windows.ps1` on real Windows. It was only syntax-checked.
+- A production VPS deployment, real Let's Encrypt certificates and real SMTP delivery.
+
+## Upgrading from v1
+
+The first version (tag `v1-simple`) was a single-user site that opened ports 80/443 on the home PC. Section 6.6 of the setup guide shows how to remove that exposure.

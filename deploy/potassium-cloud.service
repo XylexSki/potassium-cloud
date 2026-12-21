@@ -1,0 +1,34 @@
+# /etc/systemd/system/potassium-cloud.service
+[Unit]
+Description=Potassium Cloud website
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=potassium
+Group=potassium
+WorkingDirectory=/opt/potassium-cloud
+EnvironmentFile=/etc/potassium-cloud/env
+ExecStart=/usr/bin/node --disable-warning=ExperimentalWarning src/server.js
+Restart=on-failure
+RestartSec=5
+UMask=0077
+# Sandboxing: the app can only write its database folder.
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/var/lib/potassium-cloud
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+RestrictNamespaces=yes
+LockPersonality=yes
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+SystemCallArchitectures=native
+
+[Install]
+WantedBy=multi-user.target

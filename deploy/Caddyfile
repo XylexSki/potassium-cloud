@@ -1,0 +1,9 @@
+# /etc/caddy/Caddyfile
+# OPERATOR: replace both names with your own (they must match APP_ORIGIN and STREAM_ORIGIN).
+# Caddy gets and renews the TLS certificates automatically. Ports 80 and 443 must reach this server.
+cloud.example.com, stream.example.com {
+	reverse_proxy 127.0.0.1:3000 {
+		# Pass streamed responses (moonlight-web-stream's host list) through without buffering.
+		flush_interval -1
+	}
+}

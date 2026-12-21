@@ -1,17 +1,27 @@
 {
   "name": "potassium-cloud",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
+  "description": "Multi-user website to reach your own Sunshine PC from a browser through moonlight-web-stream.",
   "type": "module",
-  "description": "Play your home PC from any browser: sign-in, PC list and streaming on top of moonlight-web-stream",
+  "engines": { "node": ">=22.13" },
   "scripts": {
-    "start": "node server.js",
-    "test": "node --test"
+    "start": "node --disable-warning=ExperimentalWarning src/server.js",
+    "dev": "node --disable-warning=ExperimentalWarning --env-file=.env src/server.js",
+    "migrate": "node --disable-warning=ExperimentalWarning src/db.js",
+    "admin": "node --disable-warning=ExperimentalWarning bin/admin.js",
+    "test": "node --disable-warning=ExperimentalWarning --test",
+    "lint": "eslint .",
+    "check": "npm run lint && npm test && npm audit --omit=dev"
   },
   "dependencies": {
-    "express": "^4.19.2"
+    "express": "^4.21.2",
+    "nodemailer": "^10.6.10",
+    "qrcode": "^1.5.4"
   },
-  "engines": {
-    "node": ">=20"
+  "devDependencies": {
+    "@eslint/js": "^9.0.0",
+    "eslint": "^9.0.0",
+    "globals": "^16.0.0"
   }
 }
